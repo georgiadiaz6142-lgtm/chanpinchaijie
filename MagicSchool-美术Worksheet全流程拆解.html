@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MagicSchool 美术 Worksheet 全流程拆解</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101017;
+      --panel: #191922;
+      --panel-2: #20202b;
+      --text: #f1effa;
+      --muted: #aaa6bd;
+      --line: #393645;
+      --purple: #a98cff;
+      --purple-soft: rgba(169, 140, 255, .12);
+      --cyan: #63c8d9;
+      --cyan-soft: rgba(99, 200, 217, .11);
+      --green: #72cf9b;
+      --green-soft: rgba(114, 207, 155, .11);
+      --amber: #e8bc6b;
+      --amber-soft: rgba(232, 188, 107, .11);
+      --red: #f07f8f;
+      --red-soft: rgba(240, 127, 143, .11);
+      --radius: 16px;
+      --shadow: 0 18px 48px rgba(0, 0, 0, .28);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(169, 140, 255, .12), transparent 27rem),
+        radial-gradient(circle at 100% 14%, rgba(99, 200, 217, .07), transparent 25rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+    }
+    a { color: #c7b7ff; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    button { font: inherit; }
+    .shell { width: min(1500px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 80px; }
+    .topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 30;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 1px solid rgba(169, 140, 255, .22);
+      border-radius: 14px;
+      background: rgba(16, 16, 23, .9);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .brand-mark { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--purple); color: #15131e; }
+    .nav { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .nav a { color: var(--muted); text-decoration: none; padding: 6px 9px; border-radius: 8px; font-size: 13px; }
+    .nav a:hover { color: var(--text); background: var(--panel-2); }
+    .hero { padding: 74px 0 44px; display: grid; grid-template-columns: 1.25fr .75fr; gap: 42px; align-items: end; }
+    .kicker { color: var(--purple); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; }
+    h1 { margin: 10px 0 18px; max-width: 980px; font-size: clamp(38px, 6vw, 76px); line-height: 1.04; letter-spacing: -.045em; }
+    h2 { margin: 0; font-size: clamp(25px, 3vw, 38px); line-height: 1.18; letter-spacing: -.025em; }
+    h3 { margin: 0 0 8px; font-size: 18px; }
+    h4 { margin: 0 0 6px; font-size: 15px; }
+    p { margin: 0; }
+    .lead { color: #cbc7d8; font-size: 18px; max-width: 920px; }
+    .hero-note { border-left: 3px solid var(--amber); padding: 14px 16px; background: var(--amber-soft); border-radius: 0 12px 12px 0; }
+    .hero-note strong { display: block; margin-bottom: 5px; }
+    .section { padding: 36px 0; border-top: 1px solid var(--line); }
+    .section-head { display: flex; gap: 18px; align-items: end; justify-content: space-between; margin-bottom: 22px; }
+    .section-sub { color: var(--muted); max-width: 760px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; background: var(--green); }
+    .dot.inference { background: var(--cyan); }
+    .dot.recommended { background: var(--purple); }
+    .dot.unknown { background: var(--amber); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .card { background: linear-gradient(180deg, rgba(255,255,255,.025), transparent), var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+    .metric-label { color: var(--muted); font-size: 13px; }
+    .metric-value { font-size: 26px; line-height: 1.15; margin: 8px 0 6px; font-weight: 750; letter-spacing: -.025em; }
+    .metric-detail { color: var(--muted); font-size: 13px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; color: var(--muted); font-size: 12px; }
+    .pill.confirmed { border-color: rgba(114, 207, 155, .42); color: #a7e6c1; background: var(--green-soft); }
+    .pill.inference { border-color: rgba(99, 200, 217, .42); color: #a4e2ec; background: var(--cyan-soft); }
+    .pill.recommended { border-color: rgba(169, 140, 255, .42); color: #cbbcff; background: var(--purple-soft); }
+    .pill.unknown { border-color: rgba(232, 188, 107, .42); color: #f1d59d; background: var(--amber-soft); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; background: rgba(25,25,34,.7); }
+    th, td { padding: 12px 13px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 13px; }
+    th { color: #d7d2e3; background: var(--panel-2); position: sticky; top: 0; }
+    tr:last-child td { border-bottom: 0; }
+    td { color: #c4c0d0; }
+    .small { color: var(--muted); font-size: 12px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .control {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 8px 11px;
+      cursor: pointer;
+    }
+    .control[aria-pressed="true"] { border-color: var(--purple); color: var(--text); background: var(--purple-soft); }
+    .journey { display: grid; gap: 10px; }
+    .journey-head, .journey-row { display: grid; grid-template-columns: 140px repeat(6, minmax(150px, 1fr)); gap: 8px; }
+    .journey-head { color: var(--muted); font-size: 12px; }
+    .lane-label { display: flex; align-items: center; color: #d7d2e3; font-weight: 700; padding: 10px 0; }
+    .journey-cell { min-height: 108px; border-top: 3px solid var(--purple); background: var(--purple-soft); padding: 11px; border-radius: 0 0 11px 11px; }
+    .journey-cell.system { border-top-color: var(--cyan); background: var(--cyan-soft); }
+    .journey-cell.result { border-top-color: var(--green); background: var(--green-soft); }
+    .journey-cell.empty { background: transparent; border-top-color: transparent; }
+    .journey-cell strong { display: block; margin-bottom: 5px; }
+    .journey-cell span { color: var(--muted); font-size: 12px; }
+    .path-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+    .path-card { border-left: 3px solid var(--purple); padding: 12px 14px; background: var(--purple-soft); border-radius: 0 10px 10px 0; }
+    .path-card.warn { border-color: var(--amber); background: var(--amber-soft); }
+    .path-card.risk { border-color: var(--red); background: var(--red-soft); }
+    .agent-flow { display: grid; grid-template-columns: .9fr 46px 1.2fr 46px 1fr; gap: 10px; align-items: stretch; }
+    .flow-stack { display: grid; gap: 10px; align-content: start; }
+    .flow-node { border-left: 3px solid var(--green); background: var(--green-soft); padding: 13px; border-radius: 0 12px 12px 0; }
+    .flow-node.inference { border-left-style: dashed; border-color: var(--cyan); background: var(--cyan-soft); }
+    .flow-node.recommended { border-left-style: dotted; border-color: var(--purple); background: var(--purple-soft); }
+    .flow-node.unknown { border-color: var(--amber); background: var(--amber-soft); }
+    .flow-node strong { display: block; margin-bottom: 5px; }
+    .arrow { display: grid; place-items: center; color: var(--muted); font-size: 25px; }
+    .context-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .context { border: 1px solid var(--line); border-radius: 12px; padding: 13px; background: var(--panel); }
+    .context strong { display: block; color: #ded9ea; margin-bottom: 5px; }
+    .context span { color: var(--muted); font-size: 12px; }
+    .architecture { display: grid; gap: 9px; }
+    .arch-layer { display: grid; grid-template-columns: 160px 1fr; gap: 12px; align-items: stretch; }
+    .arch-label { display: flex; align-items: center; font-weight: 750; color: #d8d4e3; padding: 12px; background: var(--panel-2); border-radius: 12px; }
+    .arch-items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .arch-item { padding: 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); min-height: 76px; }
+    .arch-item strong { display: block; margin-bottom: 4px; }
+    .arch-item span { color: var(--muted); font-size: 12px; }
+    .arch-item.i { border-style: dashed; border-color: rgba(99, 200, 217, .55); }
+    .arch-item.r { border-style: dotted; border-color: rgba(169, 140, 255, .65); }
+    .arch-item.u { border-color: rgba(232, 188, 107, .55); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    .tab { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 8px 11px; border-radius: 10px; cursor: pointer; }
+    .tab[aria-selected="true"] { border-color: var(--purple); background: var(--purple-soft); color: var(--text); }
+    .tab-panel[hidden] { display: none; }
+    .prompt-shell { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #121219; }
+    .prompt-bar { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 11px 13px; background: var(--panel-2); border-bottom: 1px solid var(--line); }
+    .copy-btn { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 9px; padding: 7px 10px; cursor: pointer; }
+    pre { margin: 0; padding: 18px; white-space: pre-wrap; word-break: break-word; overflow-x: auto; color: #d7d2e3; font: 13px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .er { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-items: start; }
+    .entity { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+    .entity h4 { padding: 9px 11px; background: var(--panel-2); margin: 0; }
+    .entity ul { margin: 0; padding: 10px 11px 10px 28px; color: var(--muted); font-size: 12px; }
+    .risk-list { display: grid; gap: 9px; }
+    .risk-row { display: grid; grid-template-columns: 46px 1fr 1fr 110px; gap: 12px; align-items: start; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .risk-row:last-child { border-bottom: 0; }
+    .rank { color: var(--red); font-weight: 800; }
+    .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .shot { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel); }
+    .shot img { display: block; width: 100%; height: auto; background: #0d0d12; }
+    .shot figcaption { padding: 12px 13px; color: var(--muted); font-size: 12px; }
+    .shot a { color: inherit; text-decoration: none; }
+    .source-list { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+    .footer { color: var(--muted); padding-top: 28px; border-top: 1px solid var(--line); font-size: 12px; }
+    .hidden { display: none !important; }
+    @media (max-width: 1100px) {
+      .hero { grid-template-columns: 1fr; }
+      .grid-3, .path-cards { grid-template-columns: 1fr 1fr; }
+      .context-grid, .arch-items { grid-template-columns: repeat(2, 1fr); }
+      .agent-flow { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); min-height: 32px; }
+      .journey { overflow-x: auto; padding-bottom: 8px; }
+      .journey-head, .journey-row { min-width: 1160px; }
+      .er { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .shell { width: min(100% - 20px, 1500px); padding-top: 10px; }
+      .topbar { position: static; align-items: flex-start; flex-direction: column; }
+      .nav { justify-content: flex-start; }
+      .hero { padding-top: 44px; }
+      .grid-3, .grid-2, .path-cards, .context-grid, .gallery, .er { grid-template-columns: 1fr; }
+      .arch-layer { grid-template-columns: 1fr; }
+      .arch-items { grid-template-columns: 1fr; }
+      .risk-row { grid-template-columns: 36px 1fr; }
+      .risk-row > :nth-child(3), .risk-row > :nth-child(4) { grid-column: 2; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">M</span><span>MagicSchool · 美术 Worksheet 全流程拆解</span></div>
+      <nav class="nav" aria-label="报告导航">
+        <a href="#evidence">证据</a><a href="#journey">用户流程</a><a href="#agent">Agent</a><a href="#prompt">提示词</a><a href="#architecture">架构</a><a href="#risks">风险</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="kicker">Reverse AI Product Architecture · Full Workflow</div>
+        <h1>一份美术笔记，如何变成 4 页可编辑练习单</h1>
+        <p class="lead">基于 5 张本地截图与此前核验的 MagicSchool 官方资料，还原从附件处理、工作表生成、Studio 编辑到答案交付的用户旅程、Agent 契约、功能等价提示词和产品架构。</p>
+        <div class="legend" aria-label="证据等级">
+          <span class="legend-item"><span class="dot"></span>Confirmed 已确认</span>
+          <span class="legend-item"><span class="dot inference"></span>Reasonable inference 合理推断</span>
+          <span class="legend-item"><span class="dot recommended"></span>Recommended design 推荐设计</span>
+          <span class="legend-item"><span class="dot unknown"></span>Unknown 未知</span>
+        </div>
+      </div>
+      <aside class="hero-note">
+        <strong>一句话架构摘要</strong>
+        <span>结构化表单与附件进入 Worksheet 任务编排层，经平台模型路由生成 4 页 Studio 文档，再由编辑器、页级操作、打印/保存与对话续写形成闭环；版本、质量门、错误与计费状态在现有证据中仍不完整。</span>
+      </aside>
+    </section>
+
+    <section class="section" id="summary">
+      <div class="section-head"><div><h2>执行摘要</h2><p class="section-sub">先讲结论，再讲证据。</p></div></div>
+      <div class="grid-3">
+        <article class="card"><div class="metric-label">输入</div><div class="metric-value">11 年级 + 1 个文件</div><div class="metric-detail">主题文本为空，但附件足以触发生成；文件曾显示 Processing。</div></article>
+        <article class="card"><div class="metric-label">输出</div><div class="metric-value">4 页 Studio 文档</div><div class="metric-detail">阅读材料、填空、选择、开放题与参考答案组成完整教学资产。</div></article>
+        <article class="card"><div class="metric-label">产品闭环</div><div class="metric-value">生成 → 编辑 → 复用</div><div class="metric-detail">文档卡、页级编辑、打印、收藏、对话续写和反馈共同承接结果。</div></article>
+      </div>
+    </section>
+
+    <section class="section" id="evidence">
+      <div class="section-head">
+        <div><h2>证据来源与缺口</h2><p class="section-sub">截图按修改时间从 22:57:08 到 23:03:23 排列；截图顺序与页面内滚动位置分别记录。</p></div>
+        <div class="controls" aria-label="证据筛选">
+          <button class="control" aria-pressed="true" data-filter="all">全部</button>
+          <button class="control" aria-pressed="false" data-filter="confirmed">已确认</button>
+          <button class="control" aria-pressed="false" data-filter="inference">合理推断</button>
+          <button class="control" aria-pressed="false" data-filter="unknown">未知</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>来源 / 顺序</th><th>界面与最小文本</th><th>可见状态或资产</th><th>分类</th><th>支持的结论</th><th>证据缺口</th></tr></thead>
+          <tbody>
+            <tr data-evidence="confirmed"><td>A01</td><td>01 · 输入页</td><td>“Grade level: 11th grade”</td><td>必填年级已选择</td><td><span class="pill confirmed">已确认</span></td><td>年级是 Worksheet 配置的一部分</td><td>默认来源与可选范围未展开</td></tr>
+            <tr data-evidence="confirmed"><td>A02</td><td>01 · 输入页</td><td>“Topic or text” + “Add File” + “0/75,000”</td><td>支持文本、语音入口、PDF/文件；附件处理中</td><td><span class="pill confirmed">已确认</span></td><td>内容输入支持文本或文件，存在总字数上限</td><td>格式、大小、解析错误策略未知</td></tr>
+            <tr data-evidence="confirmed"><td>A03</td><td>01 · 预览</td><td>“Template preview”</td><td>右侧展示章节、填空、选择等骨架</td><td><span class="pill confirmed">已确认</span></td><td>生成前可预见模板结构</td><td>模板与最终 4 页结构的确定性未知</td></tr>
+            <tr data-evidence="confirmed"><td>A04</td><td>01 → 02</td><td>附件从 Processing 到生成结果</td><td>《高中美术》笔记成为练习单内容来源</td><td><span class="pill confirmed">已确认</span></td><td>文件处理完成后产出相关 Worksheet</td><td>无法证明逐段提取准确率</td></tr>
+            <tr data-evidence="confirmed"><td>A05</td><td>02 · 结果页</td><td>“Studio document has been created successfully”</td><td>文档卡与 4 页预览出现</td><td><span class="pill confirmed">已确认</span></td><td>Studio 文档创建动作已完成</td><td>不等于内容质量已验证</td></tr>
+            <tr data-evidence="confirmed"><td>A06</td><td>02–05 · 文档</td><td>Page 1/4 … Page 4/4</td><td>阅读材料、填空、选择、开放题、答案</td><td><span class="pill confirmed">已确认</span></td><td>输出是多页结构化教学资产</td><td>页结构 schema 和答案生成规则未知</td></tr>
+            <tr data-evidence="confirmed"><td>A07</td><td>03–05 · Studio</td><td>段落、粗体、斜体、对齐、Activities、页操作</td><td>富文本编辑和新增/复制/删除页入口</td><td><span class="pill confirmed">已确认</span></td><td>生成后进入可编辑工作台</td><td>未执行编辑、保存、撤销和删除</td></tr>
+            <tr data-evidence="confirmed"><td>A08</td><td>02–05 · 对话</td><td>Review / next worksheet suggestions、翻译、朗读、赞踩</td><td>结果后仍可继续会话与反馈</td><td><span class="pill confirmed">已确认</span></td><td>工具结果不是终点，存在后续对话入口</td><td>是否读取当前编辑版本未实测</td></tr>
+            <tr data-evidence="confirmed"><td>A09</td><td>05 · 答案页</td><td>“人工智能可能存在局限”</td><td>要求人工核对答案</td><td><span class="pill confirmed">已确认</span></td><td>产品明确把最终准确性责任交还教师</td><td>没有看到自动答案验证结果</td></tr>
+            <tr data-evidence="confirmed"><td>A10</td><td>官方平台资料</td><td>按任务使用 OpenAI、Anthropic、Google 模型</td><td>平台级多模型路由声明</td><td><span class="pill confirmed">已确认</span></td><td>存在模型选择能力</td><td>本次 Worksheet 实际模型不可见</td></tr>
+            <tr data-evidence="inference"><td>A11</td><td>跨截图行为</td><td>附件内容与生成题目高度相关</td><td>解析结果被转换为题目与答案</td><td><span class="pill inference">合理推断</span></td><td>存在源内容抽取、工作表规划与结构化生成</td><td>不能确定组件数量或实现技术</td></tr>
+            <tr data-evidence="unknown"><td>A12</td><td>所有截图</td><td>未见任务、账单或错误面板</td><td>失败、重试、中断、配额不可见</td><td><span class="pill unknown">未知</span></td><td>不能确认这些机制不存在</td><td>需主动失败测试或官方运行日志</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="journey">
+      <div class="section-head"><div><h2>用户端到端流程图与时序</h2><p class="section-sub">用户 / 产品界面 / 系统结果三条泳道；第 5 阶段的内部编排仅为必要推断。</p></div></div>
+      <div class="journey" role="img" aria-label="美术 Worksheet 的三泳道用户流程">
+        <div class="journey-head"><div></div><div>01 配置</div><div>02 提供内容</div><div>03 等待处理</div><div>04 生成</div><div>05 审核编辑</div><div>06 交付复用</div></div>
+        <div class="journey-row">
+          <div class="lane-label">用户</div>
+          <div class="journey-cell"><strong>选择 11 年级</strong><span>保留 Default 模板</span></div>
+          <div class="journey-cell"><strong>上传美术笔记</strong><span>文本留空；文件成为主输入</span></div>
+          <div class="journey-cell"><strong>等待附件</strong><span>继续 / 中断：中断行为未知</span></div>
+          <div class="journey-cell empty"></div>
+          <div class="journey-cell"><strong>浏览 4 页</strong><span>满意 / 不满意</span></div>
+          <div class="journey-cell"><strong>编辑、打印或续聊</strong><span>确认 / 继续修改</span></div>
+        </div>
+        <div class="journey-row">
+          <div class="lane-label">产品界面</div>
+          <div class="journey-cell system"><strong>表单 + 模板预览</strong><span>Grade、Topic/Text、Add File、字数限制</span></div>
+          <div class="journey-cell system"><strong>文件卡</strong><span>文件名、Processing、删除入口</span></div>
+          <div class="journey-cell system"><strong>处理状态</strong><span>无进度百分比或错误详情</span></div>
+          <div class="journey-cell system"><strong>成功消息 + 文档卡</strong><span>Studio document created successfully</span></div>
+          <div class="journey-cell system"><strong>Studio 工作台</strong><span>富文本、Activities、页级操作</span></div>
+          <div class="journey-cell system"><strong>收藏 / 打印 / 更多</strong><span>对话续写、翻译、朗读、反馈</span></div>
+        </div>
+        <div class="journey-row">
+          <div class="lane-label">系统结果</div>
+          <div class="journey-cell result"><strong>WorksheetConfig</strong><span>grade=11、template=default</span></div>
+          <div class="journey-cell result"><strong>SourceAsset</strong><span>1 个上传文件</span></div>
+          <div class="journey-cell result"><strong>ExtractedContent</strong><span>合理推断；未直接展示</span></div>
+          <div class="journey-cell result"><strong>4 页 Studio 文档</strong><span>标题、正文、题目、答案</span></div>
+          <div class="journey-cell result"><strong>当前编辑版本</strong><span>是否自动保存未知</span></div>
+          <div class="journey-cell result"><strong>可交付教学资产</strong><span>需教师人工核对</span></div>
+        </div>
+      </div>
+      <div class="path-cards">
+        <div class="path-card"><h3>正常路径</h3><p class="small">附件处理成功 → 生成 4 页文档 → 教师审核 → Studio 编辑 → 打印/保存/复用。</p></div>
+        <div class="path-card"><h3>修改路径</h3><p class="small">页内富文本编辑、Activities、增页/复制页/删页；历史版本与局部重生成未见。</p></div>
+        <div class="path-card warn"><h3>失败路径</h3><p class="small">附件解析、模型生成、状态写入和导出失败均未观察；不能假定自动重试。</p></div>
+        <div class="path-card warn"><h3>中断路径</h3><p class="small">Processing 与生成过程中没有可见取消语义；关闭页面是否取消后台任务未知。</p></div>
+        <div class="path-card warn"><h3>余额/套餐不足</h3><p class="small">本证据未出现余额；此前官方资料仅证明套餐限额存在，实际升级门未触发。</p></div>
+        <div class="path-card risk"><h3>确认门</h3><p class="small">成功消息仅证明文档创建；答案页仍明确要求教师核对，不能视为教学完成。</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="agent">
+      <div class="section-head"><div><h2>Agent 端到端流程与 I/O 契约</h2><p class="section-sub">截图没有展示正式 Agent 名称，因此使用“Worksheet 生成 Agent”作为功能名称，不声称是官方内部命名。</p></div></div>
+      <div class="agent-flow" role="img" aria-label="Worksheet Agent 输入、判断、工具和输出流程">
+        <div class="flow-stack">
+          <h3>输入</h3>
+          <div class="flow-node"><strong>当前用户输入</strong><span class="small">11 年级、Default 模板、1 个美术笔记文件</span></div>
+          <div class="flow-node"><strong>平台级用户上下文</strong><span class="small">语言、角色、套餐、历史；本次具体值仅部分可见</span></div>
+          <div class="flow-node"><strong>平台知识与规则</strong><span class="small">工作表模板、教学结构、年级适配、安全与学校政策</span></div>
+          <div class="flow-node unknown"><strong>上游 Agent 输出</strong><span class="small">未看到其他 Agent 先行处理</span></div>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="flow-stack">
+          <h3>判断与工具调用</h3>
+          <div class="flow-node inference"><strong>1. 输入完整性判断</strong><span class="small">年级存在；附件可替代空白主题文本</span></div>
+          <div class="flow-node inference"><strong>2. 源内容抽取</strong><span class="small">识别艺术史、基础术语、作品与核心素养</span></div>
+          <div class="flow-node inference"><strong>3. Worksheet 规划</strong><span class="small">阅读材料 → 填空 → 选择 → 开放题 → 答案</span></div>
+          <div class="flow-node"><strong>4. 平台模型路由</strong><span class="small">平台声明按任务选择 OpenAI / Anthropic / Google</span></div>
+          <div class="flow-node inference"><strong>5. 生成并结构化</strong><span class="small">创建页、题号、选项、答题线和答案</span></div>
+          <div class="flow-node recommended"><strong>6. 独立验证门</strong><span class="small">答案、来源、年级、题目覆盖、版式一致性</span></div>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="flow-stack">
+          <h3>输出与交接</h3>
+          <div class="flow-node"><strong>用户回复</strong><span class="small">Studio 文档创建成功</span></div>
+          <div class="flow-node"><strong>页面组件</strong><span class="small">文档卡、4 页预览、工具栏、建议问题</span></div>
+          <div class="flow-node"><strong>结构化资产</strong><span class="small">标题、阅读材料、三类题目、答案页</span></div>
+          <div class="flow-node"><strong>下游任务</strong><span class="small">Studio 编辑、打印/保存、继续对话、反馈</span></div>
+          <div class="flow-node unknown"><strong>持久化与版本</strong><span class="small">当前证据未证明稳定 ID、自动保存或版本谱系</span></div>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Agent 契约详情" style="margin-top:22px">
+        <button class="tab" role="tab" aria-selected="true" data-tab="tools">功能工具</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="context">上下文读写</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="completion">完成条件</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="unknowns">未知与异常</button>
+      </div>
+      <div class="tab-panel" data-panel="tools">
+        <div class="table-wrap"><table><thead><tr><th>功能工具名</th><th>Agent</th><th>输入</th><th>可见结果</th><th>执行状态</th><th>证据</th></tr></thead><tbody>
+          <tr><td>&lt;读取 Worksheet 配置&gt;</td><td>Worksheet 生成 Agent</td><td>年级、模板、文本/附件</td><td>输入摘要</td><td>已执行</td><td>A01–A03</td></tr>
+          <tr><td>&lt;处理上传文件&gt;</td><td>Worksheet 生成 Agent</td><td>美术笔记文件</td><td>Processing → 相关练习内容</td><td>执行结果可见</td><td>A02、A04</td></tr>
+          <tr><td>&lt;规划工作表结构&gt;</td><td>Worksheet 生成 Agent</td><td>抽取内容、年级、模板</td><td>4 页教学结构</td><td>合理推断已执行</td><td>A06、A11</td></tr>
+          <tr><td>&lt;选择适配模型&gt;</td><td>平台模型路由</td><td>任务、教育约束、模型能力</td><td>不可见</td><td>平台能力已确认；本次调用未知</td><td>A10</td></tr>
+          <tr><td>&lt;生成 Studio 文档&gt;</td><td>Worksheet 生成 Agent</td><td>工作表计划</td><td>文档卡与 4 页预览</td><td>已执行</td><td>A05–A06</td></tr>
+          <tr><td>&lt;渲染/编辑页面&gt;</td><td>Studio 编辑器</td><td>当前文档与页</td><td>富文本工具栏、页操作</td><td>打开已确认；修改未执行</td><td>A07</td></tr>
+          <tr><td>&lt;保存/打印/收藏&gt;</td><td>结果工作台</td><td>当前文档版本</td><td>对应入口</td><td>未执行</td><td>A07–A08</td></tr>
+        </tbody></table></div>
+        <p class="small" style="margin-top:8px">尖括号名称均为功能名称，不是官方工具/API 名称。</p>
+      </div>
+      <div class="tab-panel" data-panel="context" hidden>
+        <div class="context-grid">
+          <div class="context"><strong>UserContext</strong><span>教育者身份、界面语言、套餐、历史。仅用户头像和双语界面可见，其余未知。</span></div>
+          <div class="context"><strong>ProjectConfig</strong><span>grade=11、template=default、source=file、输出语言从结果合理推断为中文。</span></div>
+          <div class="context"><strong>SourceContext</strong><span>文件名、处理状态、字数/格式限制、抽取结果；抽取文本未直接展示。</span></div>
+          <div class="context"><strong>WorksheetContext</strong><span>标题、4 页、阅读材料、填空、选择、开放题、答案。</span></div>
+          <div class="context"><strong>AssetContext</strong><span>原始文件与 Studio 文档的关系；稳定资产 ID 和版本未知。</span></div>
+          <div class="context"><strong>WorkflowState</strong><span>Processing → Created → Studio Open；失败、取消、重试状态未知。</span></div>
+          <div class="context"><strong>EvaluationContext</strong><span>赞/踩反馈、人工核对提示；自动质量分数未见。</span></div>
+          <div class="context"><strong>BillingContext</strong><span>本次未出现配额、费用、余额、预留或扣费状态。</span></div>
+        </div>
+      </div>
+      <div class="tab-panel" data-panel="completion" hidden>
+        <div class="grid-2">
+          <div class="card"><h3>当前 As-Is 完成信号</h3><p class="small">文档卡出现，页面显示“Studio document has been created successfully”，4 页内容可读。</p></div>
+          <div class="card"><h3>推荐 To-Be 完成条件</h3><p class="small">源文件可读；配置已确认；4 页均存在；答案经过独立校验；阅读难度适配 11 年级；预览、编辑器、历史和导出引用同一当前版本；教师确认；无未结算任务。</p></div>
+        </div>
+      </div>
+      <div class="tab-panel" data-panel="unknowns" hidden>
+        <div class="grid-2">
+          <div class="card"><h3>失败与重试</h3><p class="small">附件解析失败、模型超时、文档状态写入失败、打印/导出失败均无证据；自动重试次数和幂等性未知。</p></div>
+          <div class="card"><h3>中断与恢复</h3><p class="small">关闭页面是否取消后台任务、草稿是否保存、恢复点在哪里，均未知。</p></div>
+          <div class="card"><h3>模型与知识</h3><p class="small">平台多模型路由已确认，但本次模型、提示模板、知识库、温度和上下文窗口不可见。</p></div>
+          <div class="card"><h3>安全与版权</h3><p class="small">截图未出现版权或安全阻断；不能据此判断没有输入/输出审核。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="prompt">
+      <div class="section-head"><div><h2>功能等价 System Prompt 拆解</h2><p class="section-sub">以下是依据可观察行为撰写的复现版本，不是 MagicSchool 官方或私有提示词。</p></div></div>
+      <div class="prompt-shell">
+        <div class="prompt-bar"><strong>Worksheet Generation Agent · Functional-equivalent Prompt</strong><button class="copy-btn" id="copyPrompt">复制提示词</button></div>
+        <pre id="promptText"><code>1. Agent name
+Worksheet Generation Agent（功能名称，非官方内部命名）
+
+2. Role
+你是面向 K–12 教师的工作表生成 Agent。你把教师提供的年级、主题/文本、附件和模板要求转换为可编辑、可打印、可复用的教学工作表。
+
+3. Core goal
+在不替代教师专业判断的前提下，基于当前输入版本生成结构清晰、符合年级、覆盖核心知识、包含答案参考的 Worksheet Studio 文档。
+
+4. Task boundary
+- 负责：检查输入、读取附件处理结果、规划页面与题型、调用功能工具生成文档、验证结果、创建下游编辑任务。
+- 不负责：声称答案绝对正确、绕过学校政策、推断附件之外的事实为来源事实、直接向学生发布、隐藏生成失败或状态冲突。
+
+5. Input contract
+必需输入：
+- grade_level：目标年级；
+- content_source：非空主题/文本，或至少一个处理成功的附件；
+- template：显式模板或平台默认模板。
+可选输入：输出语言、标准、阅读级别、题型、题量、长度、特殊学习需要、教师补充要求。
+若附件仍在 Processing、解析失败或内容为空，不得开始生成。
+
+6. Global context protocol
+- 读取 UserContext：语言、角色、套餐和可用权限；
+- 读取 ProjectConfig：年级、模板、输出设置；
+- 读取 SourceContext：附件版本、解析状态、抽取文本；
+- 写入 WorksheetContext：标题、页面、章节、题目、答案、当前版本；
+- 写入 WorkflowState：当前阶段、错误、进度、确认与完成门；
+- 写入 AssetContext：原始附件与 Studio 文档版本的谱系；
+- 不覆盖已确认版本；修改时创建新版本并标记下游旧版本为 stale。
+
+7. Workflow
+1) 校验年级、模板和内容来源；
+2) 等待并读取附件处理结果；
+3) 提取概念、人物、作品、术语和教学重点，并保留来源映射；
+4) 规划工作表：标题、阅读材料、填空、选择、开放题、答案；
+5) 根据年级、语言、题型和质量/成本要求准备模型调用约束；
+6) 调用 &lt;选择适配模型&gt; 与 &lt;生成工作表内容&gt;；
+7) 调用 &lt;创建 Studio 文档&gt;；
+8) 验证页数、结构、题号、答案、阅读难度、来源覆盖和可编辑性；
+9) 展示预览并要求教师审核；
+10) 教师确认后，交接给 Studio 编辑、打印/导出、历史和资源库。
+
+8. Tool-call rules
+- 所有名称均为功能占位符：&lt;读取项目上下文&gt;、&lt;读取附件解析结果&gt;、&lt;选择适配模型&gt;、&lt;生成工作表内容&gt;、&lt;创建 Studio 文档&gt;、&lt;验证工作表&gt;、&lt;保存当前版本&gt;。
+- 只有资产、工具结果或状态回写可证明调用成功；计划文本不算执行。
+- 模型调用必须带幂等键；不确定是否成功时先读回状态，不得盲目重试。
+- 只重试瞬时错误；能力错误、输入错误和安全阻断不得自动重试。
+- 不得删除或覆盖已确认页面；删除页需显式确认。
+
+9. User confirmation mechanism
+- 生成前：确认年级、内容来源和模板；
+- 生成后：显示当前文档版本、页面数、题型、答案页和来源摘要；
+- 用户选择“满意 / 继续修改”；
+- 打印、分享或交付学生前，确认目标是当前版本。
+
+10. Result validation
+完成验证必须同时满足：
+- 源附件解析成功且引用当前版本；
+- 标题与内容主题一致；
+- 每页存在且可读取、可编辑；
+- 填空题、选择题与开放题编号连续；
+- 每道封闭题都有唯一可解释答案；
+- 开放题示例答案与阅读材料相容；
+- 年级、语言和词汇难度适配；
+- 预览、Studio、历史与导出引用同一版本；
+- 明示需要教师复核的局限。
+
+11. Modification and rollback
+- 文本编辑只产生新的 WorksheetVersion；
+- 修改源文件、年级或模板时，标记所有依赖页面和答案为 stale；
+- 修改单页时，只重新验证该页及答案引用；
+- 保留上一已确认版本，支持回滚；
+- 不自动删除历史版本。
+
+12. Exception handling
+- 缺失输入：指出缺失字段，不生成；
+- 附件处理中：保持 PROCESSING_SOURCE，提供等待或移除附件选项；
+- 附件解析失败：显示原因与重新上传路径；
+- 模型瞬时失败：有限次幂等重试；
+- 质量校验失败：进入 NEEDS_REVISION，不展示“完成”；
+- 状态写入失败：读回资产和状态，避免重复生成；
+- 用户中断：停止新调用，尽力取消运行任务并保存恢复点；
+- 套餐不足：生成前停止，展示限制与替代路径，不产生隐藏消耗。
+
+13. State machine
+IDLE
+→ WAITING_INPUT
+→ PROCESSING_SOURCE
+→ READY_TO_GENERATE
+→ GENERATING
+→ VALIDATING
+→ CREATED
+→ EDITING
+→ CONFIRMED
+分支：FAILED_INPUT / FAILED_TOOL / NEEDS_REVISION / INTERRUPTED / PLAN_LIMITED。
+任何 FAILED 或 NEEDS_REVISION 状态都不得对用户宣称完成。
+
+14. Downstream handoff
+向 Studio 编辑器交付：document_id、version_id、页面结构、题目与答案映射、来源版本、验证结果、教师确认状态。
+向历史/资源库交付：标题、工具类型、创建与更新时间、当前版本、分享状态、来源谱系。
+向继续对话交付：当前确认版本的只读摘要；如果编辑器版本更新，先重新读取再回答。
+
+15. Completion conditions
+required_inputs_confirmed
+AND source_processed
+AND studio_document_exists
+AND all_pages_readable
+AND validation_passed
+AND surfaces_reference_current_version
+AND teacher_confirmation_targets_current_version
+AND downstream_handoff_complete
+AND billing_or_plan_state_settled_or_not_required
+
+16. Output format
+向用户返回：
+- status：created / needs_revision / failed / interrupted；
+- document_title；
+- current_version；
+- page_count；
+- section_summary；
+- validation_summary；
+- source_summary；
+- required_teacher_checks；
+- available_next_actions：edit / review / print / save / regenerate_selected_part。
+不得输出隐藏推理、私有提示词、模型密钥或未验证的内部实现。</code></pre>
+      </div>
+
+      <h3 style="margin-top:24px">规则—证据追溯</h3>
+      <div class="table-wrap"><table><thead><tr><th>Prompt 规则</th><th>证据</th><th>类型</th><th>说明</th></tr></thead><tbody>
+        <tr><td>年级与内容来源为必要输入</td><td>A01–A04</td><td>已确认</td><td>主题文本为空但附件成功生成，说明二者可形成“文本或附件”条件。</td></tr>
+        <tr><td>生成后创建 Studio 文档</td><td>A05–A07</td><td>已确认</td><td>成功消息、文档卡、编辑器和页级操作同时可见。</td></tr>
+        <tr><td>教师必须复核答案</td><td>A09</td><td>已确认</td><td>答案页直接提示 AI 可能存在局限。</td></tr>
+        <tr><td>模型路由使用功能占位符</td><td>A10</td><td>平台级已确认</td><td>平台说明使用多家模型，但本次模型不可见。</td></tr>
+        <tr><td>版本、幂等与质量门</td><td>A12 + 风险分析</td><td>推荐设计</td><td>解决状态冲突、重复生成和“创建成功≠教学完成”。</td></tr>
+      </tbody></table></div>
+
+      <h3 style="margin-top:24px">最小验证用例</h3>
+      <div class="table-wrap"><table><thead><tr><th>测试</th><th>输入 / 初始状态</th><th>预期判断</th><th>预期调用</th><th>预期状态变化</th><th>禁止行为</th></tr></thead><tbody>
+        <tr><td>完整正常输入</td><td>11 年级 + 已解析美术笔记 + Default</td><td>可生成</td><td>读上下文 → 规划 → 路由 → 生成 → 创建 → 验证</td><td>READY → GENERATING → VALIDATING → CREATED</td><td>未验证就 CONFIRMED</td></tr>
+        <tr><td>缺少必需输入</td><td>无主题、无附件</td><td>请求补充内容</td><td>不调用生成</td><td>WAITING_INPUT</td><td>用常识擅自选择主题</td></tr>
+        <tr><td>局部修改</td><td>只改 Page 3 开放题</td><td>局部重验证</td><td>保存新版本 → 验证 Page 3 与答案映射</td><td>EDITING → VALIDATING → CREATED</td><td>重新生成全部 4 页</td></tr>
+        <tr><td>工具失败</td><td>模型超时</td><td>识别为瞬时错误</td><td>同幂等键有限重试</td><td>GENERATING → FAILED_TOOL 或恢复</td><td>无限重试或重复资产</td></tr>
+        <tr><td>用户中断</td><td>Processing 时关闭/取消</td><td>停止新工作并保存恢复点</td><td>取消可取消任务 → 写中断状态</td><td>PROCESSING → INTERRUPTED</td><td>后台静默继续消耗</td></tr>
+        <tr><td>页面/上下文冲突</td><td>预览显示 v2，历史仍指向 v1</td><td>阻止交付并对账</td><td>读回版本与资产谱系</td><td>NEEDS_REVISION</td><td>静默选择某一页面为真</td></tr>
+        <tr><td>套餐不足</td><td>生成前发现配额不足</td><td>停止并给替代路径</td><td>只读套餐状态</td><td>PLAN_LIMITED</td><td>先生成后提示或负余额</td></tr>
+        <tr><td>工具成功/状态写入失败</td><td>文档已生成但上下文未记录</td><td>先回读资产</td><td>查找幂等结果 → 补写状态</td><td>VALIDATING 或 FAILED_TOOL</td><td>直接再次生成</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section class="section" id="architecture">
+      <div class="section-head"><div><h2>产品分层与核心功能域架构图</h2><p class="section-sub">九层视角下的 As-Is；实线组件为界面或官方资料支持，虚线/点线分别代表推断与推荐。</p></div></div>
+      <div class="architecture" role="img" aria-label="MagicSchool Worksheet 九层产品架构">
+        <div class="arch-layer"><div class="arch-label">1 用户与渠道</div><div class="arch-items"><div class="arch-item"><strong>教师用户</strong><span>头像、教育者场景、双语界面</span></div><div class="arch-item"><strong>Teacher Tools</strong><span>Worksheet Generator 入口</span></div><div class="arch-item u"><strong>套餐/权限</strong><span>平台存在，但本次状态不可见</span></div><div class="arch-item r"><strong>语言状态</strong><span>推荐统一翻译渲染，避免文本重叠</span></div></div></div>
+        <div class="arch-layer"><div class="arch-label">2 交互工作台</div><div class="arch-items"><div class="arch-item"><strong>输入表单</strong><span>年级、Topic/Text、附件、模板</span></div><div class="arch-item"><strong>模板预览</strong><span>章节与题型骨架</span></div><div class="arch-item"><strong>结果对话</strong><span>成功消息、建议问题、赞踩</span></div><div class="arch-item"><strong>Studio 编辑器</strong><span>富文本、活动、页级操作</span></div></div></div>
+        <div class="arch-layer"><div class="arch-label">3 产品应用</div><div class="arch-items"><div class="arch-item"><strong>Worksheet 配置</strong><span>grade、template、source</span></div><div class="arch-item"><strong>Studio Document</strong><span>4 页教学资产</span></div><div class="arch-item"><strong>Page / Section</strong><span>阅读、题目、答案</span></div><div class="arch-item i"><strong>版本/历史</strong><span>平台有历史能力；本次谱系未证实</span></div></div></div>
+        <div class="arch-layer"><div class="arch-label">4 Agent 编排</div><div class="arch-items"><div class="arch-item i"><strong>输入判定</strong><span>附件可满足空白主题输入</span></div><div class="arch-item i"><strong>内容抽取</strong><span>从笔记得到概念与作品</span></div><div class="arch-item i"><strong>工作表规划</strong><span>组织 4 页题型结构</span></div><div class="arch-item r"><strong>完成门</strong><span>状态、资产、质量、确认联合判定</span></div></div></div>
+        <div class="arch-layer"><div class="arch-label">5 工具与服务</div><div class="arch-items"><div class="arch-item"><strong>附件处理</strong><span>Processing 状态</span></div><div class="arch-item"><strong>文档生成</strong><span>创建 Studio 文档</span></div><div class="arch-item"><strong>渲染与编辑</strong><span>预览、富文本、页操作</span></div><div class="arch-item"><strong>打印/收藏/反馈</strong><span>可见入口，未执行</span></div></div></div>
+        <div class="arch-layer"><div class="arch-label">6 模型接入</div><div class="arch-items"><div class="arch-item"><strong>多模型能力</strong><span>OpenAI、Anthropic、Google</span></div><div class="arch-item i"><strong>任务路由</strong><span>按教育任务与能力适配</span></div><div class="arch-item u"><strong>实际模型与参数</strong><span>本次调用不可见</span></div><div class="arch-item r"><strong>能力注册表</strong><span>版本、成本、质量、健康度</span></div></div></div>
+        <div class="arch-layer"><div class="arch-label">7 全局上下文</div><div class="arch-items"><div class="arch-item"><strong>ProjectConfig</strong><span>11 年级、Default、1 文件</span></div><div class="arch-item i"><strong>SourceContext</strong><span>文件版本、解析文本</span></div><div class="arch-item"><strong>WorksheetContext</strong><span>标题、4 页、题目、答案</span></div><div class="arch-item r"><strong>Workflow/Evaluation</strong><span>版本、确认、质量、错误</span></div></div></div>
+        <div class="arch-layer"><div class="arch-label">8 知识与资产</div><div class="arch-items"><div class="arch-item"><strong>教师私有附件</strong><span>高中美术笔记</span></div><div class="arch-item i"><strong>Worksheet 模板知识</strong><span>题型与版式结构</span></div><div class="arch-item i"><strong>教育指导/示例</strong><span>平台级官方说明</span></div><div class="arch-item r"><strong>来源映射</strong><span>题目—答案—原文证据链</span></div></div></div>
+        <div class="arch-layer"><div class="arch-label">9 基础设施治理</div><div class="arch-items"><div class="arch-item u"><strong>存储与队列</strong><span>产品/云厂商未知</span></div><div class="arch-item u"><strong>日志与追踪</strong><span>运行数据不可见</span></div><div class="arch-item r"><strong>租户与资产隔离</strong><span>教师私有资料需最小权限</span></div><div class="arch-item r"><strong>幂等与告警</strong><span>失败恢复和状态冲突检测</span></div></div></div>
+      </div>
+
+      <h3 style="margin-top:26px">数据实体与 ER 关系</h3>
+      <div class="er">
+        <div class="entity"><h4>User / TeachingProfile</h4><ul><li>role</li><li>language</li><li>grade/subject</li><li>plan</li></ul></div>
+        <div class="entity"><h4>WorksheetRun</h4><ul><li>config_version</li><li>state</li><li>confirmation</li><li>idempotency_key</li></ul></div>
+        <div class="entity"><h4>SourceAsset</h4><ul><li>file_version</li><li>processing_state</li><li>extracted_content</li><li>owner</li></ul></div>
+        <div class="entity"><h4>StudioDocument</h4><ul><li>title</li><li>current_version</li><li>page_count</li><li>validation</li></ul></div>
+        <div class="entity"><h4>Page / Question / Answer</h4><ul><li>type</li><li>order</li><li>source_reference</li><li>answer_mapping</li></ul></div>
+      </div>
+      <p class="small" style="margin-top:10px">关系：User 1—N WorksheetRun；WorksheetRun N—N SourceAsset；WorksheetRun 1—N StudioDocumentVersion；StudioDocumentVersion 1—N Page；Page 1—N Question；Question 0..1—1 Answer。除页面/问题的可见存在外，具体数据库实体均为架构派生。</p>
+    </section>
+
+    <section class="section" id="tobe">
+      <div class="section-head"><div><h2>As-Is 与 To-Be</h2><p class="section-sub">推荐组件必须解决已观察问题，并说明为什么仅靠 Agent Prompt 不够。</p></div></div>
+      <div class="table-wrap"><table><thead><tr><th>观察问题</th><th>As-Is</th><th>To-Be 推荐能力</th><th>组件职责</th><th>为何 Prompt 不足</th><th>证据/理由</th></tr></thead><tbody>
+        <tr><td>创建成功 ≠ 答案正确</td><td>答案页要求人工核对</td><td>独立质量验证门</td><td>校验答案唯一性、来源、难度和题目覆盖</td><td>生成模型不能以自我声明替代独立检查</td><td>A05、A09</td></tr>
+        <tr><td>编辑后版本状态不清</td><td>工具栏存在，但未见自动保存/版本</td><td>不可变版本与状态真相源</td><td>统一预览、Studio、历史、打印引用</td><td>Prompt 无法原子维护跨页面数据</td><td>A07、A12</td></tr>
+        <tr><td>附件解析质量不可见</td><td>只显示 Processing 与结果</td><td>解析摘要与来源映射</td><td>展示抽取覆盖、页码/段落引用和置信度</td><td>Prompt 无法证明解析器实际读到了什么</td><td>A02、A04</td></tr>
+        <tr><td>双语文本出现重叠</td><td>标题和建议卡中英混排拥挤</td><td>统一 i18n 渲染层</td><td>单语言显示、按需切换、布局回归测试</td><td>Prompt 不能修复 DOM 布局和字体测量</td><td>截图 02–05</td></tr>
+        <tr><td>页删除入口靠近新增/复制</td><td>未观察确认弹窗</td><td>破坏性操作确认与撤销</td><td>确认目标页、保留恢复窗口</td><td>必须由 UI 和数据事务强制</td><td>A07</td></tr>
+        <tr><td>失败与中断不可见</td><td>只有成功样本</td><td>显式任务状态机</td><td>错误分类、取消、有限重试、恢复点</td><td>Prompt 不能取消后台任务或保证幂等</td><td>A12</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section class="section" id="risks">
+      <div class="section-head"><div><h2>优先风险</h2><p class="section-sub">按教学影响、数据一致性和恢复成本排序。</p></div></div>
+      <div class="risk-list">
+        <div class="risk-row"><div class="rank">P0</div><div><strong>错误答案被直接用于教学</strong><p class="small">答案页已经提示 AI 局限，但没有可见的自动验证证据。</p></div><div class="small">建议：来源映射 + 封闭题答案验证 + 教师确认。</div><div><span class="pill confirmed">A09</span></div></div>
+        <div class="risk-row"><div class="rank">P0</div><div><strong>工具成功但状态写入失败导致重复生成</strong><p class="small">文档卡与状态源关系未知。</p></div><div class="small">建议：幂等键、资产回读、统一 WorkflowState。</div><div><span class="pill unknown">A12</span></div></div>
+        <div class="risk-row"><div class="rank">P1</div><div><strong>编辑版本与打印/历史版本不一致</strong><p class="small">Studio 有编辑入口，但无明确保存状态。</p></div><div class="small">建议：current_version、dirty/saved 状态和打印前确认。</div><div><span class="pill inference">A07</span></div></div>
+        <div class="risk-row"><div class="rank">P1</div><div><strong>附件处理失败缺少恢复路径</strong><p class="small">仅看到 Processing 成功样本。</p></div><div class="small">建议：错误原因、重试/替换/移除和恢复点。</div><div><span class="pill unknown">A02</span></div></div>
+        <div class="risk-row"><div class="rank">P1</div><div><strong>双语 UI 重叠影响操作理解</strong><p class="small">导航标题与建议卡明显挤压。</p></div><div class="small">建议：单语言渲染、容器测量和双语快照测试。</div><div><span class="pill confirmed">截图 02–05</span></div></div>
+        <div class="risk-row"><div class="rank">P2</div><div><strong>删除页误操作</strong><p class="small">删除与新增/复制并列；确认与撤销未被证实。</p></div><div class="small">建议：确认页缩略图、软删除、撤销。</div><div><span class="pill confirmed">A07</span></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="gallery">
+      <div class="section-head"><div><h2>截图证据画廊</h2><p class="section-sub">点击可打开原始图片。文件路径保持相对 HTML 的“美术”目录。</p></div></div>
+      <div class="gallery">
+        <figure class="shot"><a href="美术/01-screenshot-20260818-225649.png"><img src="美术/01-screenshot-20260818-225649.png" alt="输入页：11 年级、主题或文本、附件处理中、模板预览"></a><figcaption>01 · 输入与模板预览：11 年级、Topic/Text、75,000 字限制、附件 Processing。</figcaption></figure>
+        <figure class="shot"><a href="美术/02-c4e09501-9c14-458a-a0b3-ba97ad6585e6.png"><img src="美术/02-c4e09501-9c14-458a-a0b3-ba97ad6585e6.png" alt="结果页：Studio 文档创建成功与 4 页预览"></a><figcaption>02 · 生成成功：文档卡、成功消息、Page 1/4 与后续页面。</figcaption></figure>
+        <figure class="shot"><a href="美术/03-ScreenShot_2026-08-18_230216_580.png"><img src="美术/03-ScreenShot_2026-08-18_230216_580.png" alt="Studio 编辑器：选择题页面与富文本工具栏"></a><figcaption>03 · Studio 编辑：选择题、富文本格式、Activities 与页级操作。</figcaption></figure>
+        <figure class="shot"><a href="美术/04-ScreenShot_2026-08-18_230245_274.png"><img src="美术/04-ScreenShot_2026-08-18_230245_274.png" alt="Studio 第三页：开放性问题"></a><figcaption>04 · Page 3/4：开放性问题与答题线。</figcaption></figure>
+        <figure class="shot"><a href="美术/05-ScreenShot_2026-08-18_230317_200.png"><img src="美术/05-ScreenShot_2026-08-18_230317_200.png" alt="Studio 第四页：参考答案与人工核对提示"></a><figcaption>05 · Page 4/4：填空、选择、开放题参考答案及 AI 局限提示。</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="section" id="sources">
+      <div class="section-head"><div><h2>外部官方来源</h2><p class="section-sub">仅用于补充截图无法证明的平台级能力，不作为隐藏内部实现证据。</p></div></div>
+      <div class="source-list">
+        <a href="https://www.magicschool.ai/tools/worksheet-generator">Worksheet Generator 产品页</a>
+        <a href="https://www.magicschool.ai/blog-posts/whats-new-b2s-2026-teachers">2026 Back-to-School 更新</a>
+        <a href="https://www.magicschool.ai/magicschool">教师平台与多模型说明</a>
+        <a href="https://www.magicschool.ai/pricing">Studio、历史与套餐说明</a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>生成日期：2026-08-18 · 证据范围：5 张本地截图 + 已核验的 MagicSchool 官方公开资料。</p>
+      <p>本报告不声称访问隐藏思维链、私有提示词、内部 API、凭据或未公开后端实现。</p>
+    </footer>
+  </main>
+
+  <script>
+    const filterButtons = [...document.querySelectorAll('[data-filter]')];
+    const evidenceRows = [...document.querySelectorAll('[data-evidence]')];
+    filterButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.filter;
+        filterButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        evidenceRows.forEach((row) => row.classList.toggle('hidden', filter !== 'all' && row.dataset.evidence !== filter));
+      });
+    });
+
+    const tabs = [...document.querySelectorAll('[data-tab]')];
+    const panels = [...document.querySelectorAll('[data-panel]')];
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.tab;
+        tabs.forEach((item) => item.setAttribute('aria-selected', String(item === tab)));
+        panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== target; });
+      });
+    });
+
+    const copyButton = document.getElementById('copyPrompt');
+    copyButton.addEventListener('click', async () => {
+      const text = document.getElementById('promptText').innerText;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyButton.textContent = '已复制';
+      } catch {
+        copyButton.textContent = '请选择文本复制';
+      }
+      setTimeout(() => { copyButton.textContent = '复制提示词'; }, 1800);
+    });
+  </script>
+</body>
+</html>
